@@ -1,0 +1,54 @@
+# =============================================================
+#  docker-compose.yml — frontend + backend + postgres
+# =============================================================
+
+services:
+
+  # ---- DATABASE (Postgres) ----
+  db:
+    image: postgres:16-alpine
+    container_name: hello-db
+    environment:
+      POSTGRES_DB: todo
+      POSTGRES_USER: todo
+      POSTGRES_PASSWORD: todo
+    volumes:
+      # Named volume -> data sống qua các lần down/up. Không có dòng này là mất todo.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # backend chỉ được start khi DB thực sự sẵn sàng nhận kết nối.
+      test: ["CMD-SHELL", "pg_isready -U todo -d todo"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # ---- BACKEND (Spring Boot) ----
+  # Tên service "backend" PHẢI khớp proxy_pass trong nginx.conf.
+  backend:
+    build:
+      context: ./backend
+    container_name: hello-backend
+    environment:
+      # "db" là tên service -> Docker DNS resolve ra container Postgres.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/todo
+      SPRING_DATASOURCE_USERNAME: todo
+      SPRING_DATASOURCE_PASSWORD: todo
+    depends_on:
+      db:
+        condition: service_healthy   # đợi healthcheck của db pass
+    restart: unless-stopped
+
+  # ---- FRONTEND (Angular + Nginx) ----
+  frontend:
+    build:
+      context: ./frontend
+    container_name: hello-frontend
+    ports:
+      - "8080:80"      # http://localhost:8080 -> nginx:80 trong container
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

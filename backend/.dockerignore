@@ -1,0 +1,5 @@
+# Không gửi các thứ này vào build context của Docker (nhanh hơn, tránh cache miss vô nghĩa)
+target/
+*.iml
+.idea/
+.git/

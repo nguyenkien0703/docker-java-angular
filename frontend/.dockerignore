@@ -1,0 +1,6 @@
+# node_modules KHÔNG gửi vào build context — sẽ được cài lại bên trong image.
+# Đây là điểm quan trọng: gửi node_modules từ máy host vào vừa chậm vừa sai kiến trúc.
+node_modules/
+dist/
+.angular/
+.git/
