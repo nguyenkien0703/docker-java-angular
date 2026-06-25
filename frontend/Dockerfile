@@ -7,6 +7,9 @@ FROM node:22-alpine AS build
 
 WORKDIR /app
 
+ENV HTTP_PROXY=http://10.60.235.11:3128
+ENV HTTPS_PROXY=http://10.60.235.11:3128
+
 # Copy manifest trước để cache layer cài deps.
 COPY package*.json ./
 
